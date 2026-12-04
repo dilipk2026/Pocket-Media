@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_dashboard"
+        android:icon="@drawable/ic_server_status"
+        android:title="Home" />
+    <item
+        android:id="@+id/nav_media_hub"
+        android:icon="@drawable/ic_photo"
+        android:title="Media Hub" />
+    <item
+        android:id="@+id/nav_website_hub"
+        android:icon="@drawable/ic_folder"
+        android:title="Web Hosting" />
+    <item
+        android:id="@+id/nav_storage_downloads_hub"
+        android:icon="@drawable/ic_device"
+        android:title="Storage" />
+    <item
+        android:id="@+id/nav_security_hub"
+        android:icon="@drawable/ic_security"
+        android:title="Security" />
+</menu>

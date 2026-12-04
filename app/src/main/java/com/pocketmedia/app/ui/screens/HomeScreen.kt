@@ -28,7 +28,8 @@ fun HomeScreen(
     onNavigateToWebsiteHub: () -> Unit = {},
     onNavigateToDiagnostics: () -> Unit = {},
     onNavigateToLogs: () -> Unit = {},
-    onNavigateToStorage: () -> Unit = {}
+    onNavigateToStorage: () -> Unit = {},
+    onNavigateToPermissions: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -37,6 +38,9 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text("PocketMedia Dashboard", style = MaterialTheme.typography.titleLarge) },
                 actions = {
+                    IconButton(onClick = onNavigateToPermissions) {
+                        Icon(Icons.Default.Security, contentDescription = "Permission Manager")
+                    }
                     IconButton(onClick = onNavigateToLogs) {
                         Icon(Icons.AutoMirrored.Filled.ReceiptLong, contentDescription = "Access Logs")
                     }
@@ -72,13 +76,18 @@ fun HomeScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
-                        Button(
-                            onClick = { viewModel.requestAllFilesPermission() },
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
-                        ) {
-                            Icon(Icons.Default.Security, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Grant Storage Access")
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Button(
+                                onClick = { viewModel.requestAllFilesPermission() },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
+                            ) {
+                                Icon(Icons.Default.Security, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Grant Access")
+                            }
+                            OutlinedButton(onClick = onNavigateToPermissions) {
+                                Text("Manage All")
+                            }
                         }
                     }
                 }

@@ -35,6 +35,12 @@ class ReverseProxyEngine @Inject constructor() {
 
         override fun serve(session: IHTTPSession): Response {
             val uri = session.uri
+
+            // Health check endpoint
+            if (uri == "/health" || uri == "/health/") {
+                return newFixedLengthResponse(Response.Status.OK, "application/json", "{\"status\":\"OK\",\"server\":\"ReverseProxy\"}")
+            }
+
             val targetPort: Int
             val targetPath: String
 
@@ -59,7 +65,7 @@ class ReverseProxyEngine @Inject constructor() {
                 connection.connectTimeout = 5000
                 connection.readTimeout = 15000
 
-                // Forward request headers (e.g. Range, User-Agent, Accept)
+                // Forward request headers
                 session.headers.forEach { (key, value) ->
                     if (!key.equals("host", ignoreCase = true)) {
                         connection.setRequestProperty(key, value)
@@ -75,7 +81,7 @@ class ReverseProxyEngine @Inject constructor() {
 
                 val response = newFixedLengthResponse(responseStatus, mimeType, inputStream, contentLength)
 
-                // Forward response headers (e.g. Content-Range, Accept-Ranges)
+                // Forward response headers
                 connection.headerFields.forEach { (key, values) ->
                     if (key != null && !key.equals("Transfer-Encoding", ignoreCase = true)) {
                         response.addHeader(key, values.joinToString(","))

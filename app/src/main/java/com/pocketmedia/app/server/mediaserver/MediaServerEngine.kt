@@ -53,6 +53,11 @@ class MediaServerEngine @Inject constructor(
             val method = session.method
             val clientAddress = session.remoteIpAddress ?: "127.0.0.1"
 
+            // Health check endpoint
+            if (uri == "/health" || uri == "/health/") {
+                return newFixedLengthResponse(Response.Status.OK, "application/json", "{\"status\":\"OK\",\"server\":\"MediaServer\"}")
+            }
+
             val docFile = fileProvider(uri)
             if (docFile == null || !docFile.exists() || !docFile.isFile) {
                 logRequest(clientAddress, method.name, uri, 404, 0, System.currentTimeMillis() - startTime)

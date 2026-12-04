@@ -25,7 +25,8 @@ fun SettingsScreen(
     onNavigateToSecurity: () -> Unit = {},
     onNavigateToStorage: () -> Unit = {},
     onNavigateToAppInfo: () -> Unit = {},
-    onNavigateToHelp: () -> Unit = {}
+    onNavigateToHelp: () -> Unit = {},
+    onNavigateToPermissions: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -113,6 +114,13 @@ fun SettingsScreen(
             // Additional Destinations Menu Card
             ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(8.dp)) {
+                    ListItem(
+                        headlineContent = { Text("Permission Manager") },
+                        leadingContent = { Icon(Icons.Default.AdminPanelSettings, contentDescription = null) },
+                        trailingContent = { Icon(Icons.Default.ChevronRight, contentDescription = null) },
+                        modifier = Modifier.fillMaxWidth().clickable { onNavigateToPermissions() }
+                    )
+                    HorizontalDivider()
                     ListItem(
                         headlineContent = { Text("Network Diagnostics") },
                         leadingContent = { Icon(Icons.Default.Dns, contentDescription = null) },

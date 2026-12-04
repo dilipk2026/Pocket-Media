@@ -1,5 +1,7 @@
 package com.pocketmedia.app.ui.navigation
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -40,6 +42,7 @@ sealed class Screen(val route: String, val title: String) {
     object Security : Screen("security", "Security")
     object AppInfo : Screen("app_info", "App Info")
     object Help : Screen("help", "Help")
+    object PermissionManager : Screen("permission_manager", "Permissions")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -128,7 +131,11 @@ fun PocketMediaComposeApp() {
         NavHost(
             navController = navController,
             startDestination = Screen.Home.route,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
+            enterTransition = { fadeIn(tween(250)) + slideInHorizontally(animationSpec = tween(250), initialOffsetX = { 200 }) },
+            exitTransition = { fadeOut(tween(250)) + slideOutHorizontally(animationSpec = tween(250), targetOffsetX = { -200 }) },
+            popEnterTransition = { fadeIn(tween(250)) + slideInHorizontally(animationSpec = tween(250), initialOffsetX = { -200 }) },
+            popExitTransition = { fadeOut(tween(250)) + slideOutHorizontally(animationSpec = tween(250), targetOffsetX = { 200 }) }
         ) {
             composable(Screen.Home.route) {
                 HomeScreen(
@@ -137,7 +144,8 @@ fun PocketMediaComposeApp() {
                     onNavigateToWebsiteHub = { navController.navigate(Screen.WebsiteHub.route) },
                     onNavigateToDiagnostics = { navController.navigate(Screen.Diagnostics.route) },
                     onNavigateToLogs = { navController.navigate(Screen.AccessLogs.route) },
-                    onNavigateToStorage = { navController.navigate(Screen.StorageManager.route) }
+                    onNavigateToStorage = { navController.navigate(Screen.StorageManager.route) },
+                    onNavigateToPermissions = { navController.navigate(Screen.PermissionManager.route) }
                 )
             }
             composable(Screen.MediaHub.route) {
@@ -180,7 +188,8 @@ fun PocketMediaComposeApp() {
                     onNavigateToSecurity = { navController.navigate(Screen.Security.route) },
                     onNavigateToStorage = { navController.navigate(Screen.StorageManager.route) },
                     onNavigateToAppInfo = { navController.navigate(Screen.AppInfo.route) },
-                    onNavigateToHelp = { navController.navigate(Screen.Help.route) }
+                    onNavigateToHelp = { navController.navigate(Screen.Help.route) },
+                    onNavigateToPermissions = { navController.navigate(Screen.PermissionManager.route) }
                 )
             }
             composable(Screen.Diagnostics.route) {
@@ -200,6 +209,9 @@ fun PocketMediaComposeApp() {
             }
             composable(Screen.Help.route) {
                 HelpScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable(Screen.PermissionManager.route) {
+                PermissionManagerScreen(onNavigateBack = { navController.popBackStack() })
             }
         }
     }

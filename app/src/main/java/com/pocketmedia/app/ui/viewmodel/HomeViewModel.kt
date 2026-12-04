@@ -1,17 +1,15 @@
 package com.pocketmedia.app.ui.viewmodel
 
 import android.app.Application
-import android.content.Intent
 import android.os.Environment
 import android.os.StatFs
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.pocketmedia.app.database.dao.ServerDao
 import com.pocketmedia.app.database.dao.TunnelDao
-import com.pocketmedia.app.database.entity.ServerEntity
 import com.pocketmedia.app.security.PermissionManager
-import com.pocketmedia.app.server.PocketMediaHostingService
+import com.pocketmedia.app.server.HostingManager
+import com.pocketmedia.app.server.HostingState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -24,14 +22,13 @@ data class HomeUiState(
     val websiteServerState: String = "STOPPED",
     val proxyServerState: String = "STOPPED",
     val publicHostState: String = "DISCONNECTED",
+    val hostingState: HostingState = HostingState.STOPPED,
+    val errorMessage: String? = null,
     val lanIp: String = "Offline",
     val publicUrl: String = "",
     val storageUsagePercent: Int = 0,
     val storageAvailableGb: Double = 0.0,
-    val hasAllFilesPermission: Boolean = true,
-    val activeRequests: Int = 0,
-    val uptimeSeconds: Long = 0,
-    val isStartingAll: Boolean = false
+    val hasAllFilesPermission: Boolean = true
 )
 
 @HiltViewModel
@@ -39,7 +36,8 @@ class HomeViewModel @Inject constructor(
     application: Application,
     private val serverDao: ServerDao,
     private val tunnelDao: TunnelDao,
-    private val permissionManager: PermissionManager
+    private val permissionManager: PermissionManager,
+    private val hostingManager: HostingManager
 ) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -48,6 +46,7 @@ class HomeViewModel @Inject constructor(
     init {
         observeServers()
         observeTunnel()
+        observeHostingManager()
         updateNetworkAndStorageInfo()
     }
 
@@ -82,6 +81,19 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    private fun observeHostingManager() {
+        viewModelScope.launch {
+            combine(hostingManager.hostingState, hostingManager.errorMessage, ::Pair).collect { (state, err) ->
+                _uiState.update {
+                    it.copy(
+                        hostingState = state,
+                        errorMessage = err
+                    )
+                }
+            }
+        }
+    }
+
     fun updateNetworkAndStorageInfo() {
         viewModelScope.launch {
             val ip = getLocalIpAddress()
@@ -104,33 +116,13 @@ class HomeViewModel @Inject constructor(
 
     fun startAllServices() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isStartingAll = true) }
-            val now = System.currentTimeMillis()
-            serverDao.insertOrUpdate(ServerEntity(serverName = "Media Server", serverType = "MEDIA", port = 8080, runningState = "RUNNING", updatedAt = now))
-            serverDao.insertOrUpdate(ServerEntity(serverName = "Website Server", serverType = "WEBSITE", port = 8081, runningState = "RUNNING", updatedAt = now))
-            serverDao.insertOrUpdate(ServerEntity(serverName = "Reverse Proxy", serverType = "PROXY", port = 8787, runningState = "RUNNING", updatedAt = now))
-
-            val context = getApplication<Application>().applicationContext
-            val intent = Intent(context, PocketMediaHostingService::class.java).apply {
-                action = PocketMediaHostingService.ACTION_START_ALL
-            }
-            ContextCompat.startForegroundService(context, intent)
-            _uiState.update { it.copy(isStartingAll = false) }
+            hostingManager.startAll(8080, 8081, 8787)
         }
     }
 
     fun stopAllServices() {
         viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            serverDao.updateRunningState("MEDIA", "STOPPED", now)
-            serverDao.updateRunningState("WEBSITE", "STOPPED", now)
-            serverDao.updateRunningState("PROXY", "STOPPED", now)
-
-            val context = getApplication<Application>().applicationContext
-            val intent = Intent(context, PocketMediaHostingService::class.java).apply {
-                action = PocketMediaHostingService.ACTION_STOP_ALL
-            }
-            context.startService(intent)
+            hostingManager.stopAll()
         }
     }
 

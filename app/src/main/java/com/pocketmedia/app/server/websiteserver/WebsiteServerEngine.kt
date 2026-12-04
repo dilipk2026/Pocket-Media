@@ -47,6 +47,11 @@ class WebsiteServerEngine @Inject constructor(
             val method = session.method
             val clientAddress = session.remoteIpAddress ?: "127.0.0.1"
 
+            // Health check endpoint
+            if (uri == "/health" || uri == "/health/") {
+                return newFixedLengthResponse(Response.Status.OK, "application/json", "{\"status\":\"OK\",\"server\":\"WebsiteServer\"}")
+            }
+
             if (uri.endsWith("/")) {
                 uri += "index.html"
             }
